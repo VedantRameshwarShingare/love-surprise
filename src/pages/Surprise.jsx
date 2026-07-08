@@ -8,17 +8,28 @@ import { decodeMessage } from '../utils/decodeMessage'
 
 const DEFAULT_MESSAGE = 'You make ordinary moments feel radiant, and every memory with us feels like a promise worth keeping.'
 
+function isValidPayload(data) {
+  return Boolean(
+    data &&
+      typeof data === 'object' &&
+      typeof data.to === 'string' &&
+      data.to.trim().length > 0 &&
+      typeof data.message === 'string' &&
+      data.message.trim().length > 0
+  )
+}
+
 function Surprise() {
   const location = useLocation()
   const prefersReducedMotion = useReducedMotion()
   const params = useMemo(() => new URLSearchParams(location.search), [location.search])
   const payload = params.get('data')
   const decoded = useMemo(() => decodeMessage(payload), [payload])
-  const recipient = decoded?.to?.trim() || 'my love'
-  const message = decoded?.message?.trim() || DEFAULT_MESSAGE
+  const isValid = useMemo(() => isValidPayload(decoded), [decoded])
+  const recipient = isValid ? decoded.to.trim() : 'my love'
+  const message = isValid ? decoded.message.trim() : DEFAULT_MESSAGE
 
   const [isOpen, setIsOpen] = useState(false)
-  const [isInvalid, setIsInvalid] = useState(!payload || !decoded)
 
   useEffect(() => {
     document.title = `A Love Letter for ${recipient}`
@@ -28,8 +39,7 @@ function Surprise() {
   }, [recipient])
 
   const handleToggle = () => {
-    if (!payload || !decoded) {
-      setIsInvalid(true)
+    if (!isValid) {
       return
     }
 
@@ -63,16 +73,16 @@ function Surprise() {
 
         <MusicPlayer />
 
-        {isInvalid ? (
+        {!isValid ? (
           <motion.div
             role="alert"
             initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
             animate={prefersReducedMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
             className="w-full max-w-xl rounded-[1.4rem] border border-rose-200/70 bg-white/80 p-6 text-center shadow-sm"
           >
-            <p className="text-lg font-semibold text-rose-700">This link is not valid.</p>
+            <p className="text-lg font-semibold text-rose-700">Invalid or expired link</p>
             <p className="mt-2 text-sm leading-7 text-slate-600">
-              Please ask for a fresh surprise link or head back home to create one.
+              This surprise link is missing or invalid. Please ask for a fresh link or return home to create one.
             </p>
           </motion.div>
         ) : (

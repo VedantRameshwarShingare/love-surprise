@@ -5,7 +5,7 @@ export function decodeMessage(encoded) {
   }
 
   try {
-    const binary = atob(encoded)
+    const binary = atob(decodeURIComponent(encoded))
     const bytes = Uint8Array.from(binary, (char) => char.charCodeAt(0))
     const json = new TextDecoder().decode(bytes)
 

@@ -37,15 +37,17 @@ function Home() {
     const safeMessage = message.trim() || DEFAULT_MESSAGE
     const payload = encodeMessage({ to: safeRecipient, message: safeMessage })
     const origin = typeof window !== 'undefined' ? window.location.origin : 'https://love-surprise.vercel.app'
+    const query = new URLSearchParams({ data: payload })
 
-    return `${origin}/surprise?data=${payload}`
+    return `${origin}/surprise?${query.toString()}`
   }, [recipient, message])
 
   const buildShareLink = useCallback((nextRecipient, nextMessage) => {
     const payload = encodeMessage({ to: nextRecipient, message: nextMessage })
     const origin = typeof window !== 'undefined' ? window.location.origin : 'https://love-surprise.vercel.app'
+    const query = new URLSearchParams({ data: payload })
 
-    return `${origin}/surprise?data=${payload}`
+    return `${origin}/surprise?${query.toString()}`
   }, [])
 
   const handleGenerate = () => {
@@ -63,7 +65,8 @@ function Home() {
     setGeneratedLink(shareLink)
     setCopied(false)
     setToastMessage('')
-    navigate(`/surprise?data=${encodeMessage({ to: safeRecipient, message: safeMessage })}`)
+    const query = new URLSearchParams({ data: encodeMessage({ to: safeRecipient, message: safeMessage }) })
+    navigate(`/surprise?${query.toString()}`)
   }
 
   const handleCopy = async () => {
